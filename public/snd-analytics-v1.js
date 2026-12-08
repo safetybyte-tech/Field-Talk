@@ -4,6 +4,30 @@
   // Avoid development/preview traffic and duplicate initialization.
   if (!location.hostname.endsWith('.safetynetdispatch.com') || window.__sndAnalyticsLoaded) return;
   window.__sndAnalyticsLoaded = true;
+  if (sndInternalTraffic()) return;
+
+  // Internal-traffic switch. Visiting any Safety Net Dispatch page with ?snd_internal=on
+  // stops analytics in this browser on every *.safetynetdispatch.com site; ?snd_internal=off
+  // turns it back on. Nothing is stored for visitors who never use the switch.
+  function sndInternalTraffic() {
+    var key = 'snd_internal';
+    try {
+      var flag = new URLSearchParams(location.search).get(key);
+      if (flag === 'on' || flag === 'off') {
+        var on = flag === 'on';
+        document.cookie = key + '=' + (on ? '1' : '0') + '; domain=.safetynetdispatch.com; path=/; max-age=' +
+          34560000 + '; SameSite=Lax; Secure';
+        // Backup copy for this site: Safari expires script-set cookies after 7 days.
+        if (on) localStorage.setItem(key, '1'); else localStorage.removeItem(key);
+        if (!window.__sndInternalNotice) window.alert(on ? 'Safety Net Dispatch analytics are now OFF in this browser.' : 'Safety Net Dispatch analytics are back ON in this browser.');
+        window.__sndInternalNotice = true;
+      }
+      // The shared cookie wins when present, so switching off on one site clears every site.
+      var shared = document.cookie.match(/(?:^|;\s*)snd_internal=([01])(?:;|$)/);
+      if (shared) { if (shared[1] === '0') localStorage.removeItem(key); return shared[1] === '1'; }
+      return localStorage.getItem(key) === '1';
+    } catch (_) { return false; }
+  }
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="ci init Pi Ci ft Oi Fi ki capture calculateEventProperties Ui register register_once register_for_session unregister unregister_for_session Bi getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty ji Di createPersonProfile setInternalOrTestUser zi Ti Hi opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Ai debug bt Ni getPageViewId captureTraceFeedback captureTraceMetric Ei".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 
   posthog.init('phc_DrnnvnT6Q2VUlk2gH9THcncgVBhFjLeCBcygM659oTB', {
