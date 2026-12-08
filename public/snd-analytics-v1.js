@@ -40,6 +40,8 @@
       props.$current_url = location.origin + location.pathname;
       props.$pathname = location.pathname;
       try { props.$referrer = document.referrer ? new URL(document.referrer).origin : ''; } catch (_) { props.$referrer = ''; }
+      // PostHog's channel and referrer reports read $referring_domain, not $referrer.
+      try { props.$referring_domain = document.referrer ? new URL(document.referrer).hostname : '$direct'; } catch (_) { props.$referring_domain = '$direct'; }
       props.tool_name = "Field Talk";
       props.tool_slug = "field-talk";
       event.properties = props;
